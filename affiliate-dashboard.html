@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الأفلييت الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --card: #111827;
+    --card2: #1a2235;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e293b;
+    --danger: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, rgba(0,212,255,0.05) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1421 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  .logo-text { font-family: 'Tajawal', sans-serif; font-weight: 900; font-size: 20px; }
+  .logo-text span { color: var(--accent); }
+
+  .status-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px; color: var(--accent3);
+  }
+
+  .pulse {
+    width: 8px; height: 8px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* LAYOUT */
+  .container { max-width: 1400px; margin: 0 auto; padding: 28px; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover::before { opacity: 1; }
+  .card:hover { border-color: rgba(0,212,255,0.2); transform: translateY(-2px); }
+
+  /* STAT CARDS */
+  .stat-card { text-align: center; padding: 24px 20px; }
+  .stat-icon {
+    font-size: 28px; margin-bottom: 10px;
+    display: block;
+  }
+  .stat-value {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 32px; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .stat-label { color: var(--muted); font-size: 13px; }
+  .stat-change { font-size: 12px; color: var(--accent3); margin-top: 6px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 16px; font-weight: 700; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text);
+  }
+  .section-title .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    flex: 1; padding: 10px 16px;
+    border: none; border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.4);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* GENERATOR */
+  .generator-area {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .platform-btns { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+
+  .platform-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .platform-btn.active, .platform-btn:hover {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: white;
+    box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+  }
+
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+  .input-group input, .input-group select, .input-group textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  .input-group textarea { resize: vertical; min-height: 100px; }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.4);
+    width: 100%;
+    justify-content: center;
+    font-size: 16px;
+    padding: 14px;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(124,58,237,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #059669, var(--accent3));
+    color: white;
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+
+  /* OUTPUT */
+  .output-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 150px;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .output-box.loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.05) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 12px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .output-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+  /* SCHEDULE */
+  .schedule-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+
+  .day-col { text-align: center; }
+  .day-header {
+    font-size: 12px; color: var(--muted);
+    padding: 8px 4px; margin-bottom: 8px;
+    background: var(--bg);
+    border-radius: 8px;
+  }
+
+  .post-item {
+    background: var(--card2);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    border-right: 3px solid var(--accent2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .post-item:hover { background: var(--card); }
+  .post-item.telegram { border-color: #229ED9; }
+  .post-item.pinterest { border-color: #E60023; }
+  .post-item.published { border-color: var(--accent3); opacity: 0.7; }
+
+  .post-time { color: var(--accent); font-size: 10px; margin-bottom: 2px; }
+  .post-platform { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 4px; }
+  .post-platform.telegram { background: rgba(34,158,217,0.2); color: #229ED9; }
+  .post-platform.pinterest { background: rgba(230,0,35,0.2); color: #E60023; }
+
+  /* STATS TABLE */
+  .stats-table { width: 100%; border-collapse: collapse; }
+  .stats-table th {
+    text-align: right;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .stats-table td {
+    padding: 12px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(30,41,59,0.5);
+  }
+  .stats-table tr:hover td { background: rgba(0,212,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--accent3); }
+  .badge-blue { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .badge-purple { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 1s ease;
+  }
+
+  /* WEEKLY REPORT */
+  .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .report-item {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .report-num {
+    font-size: 28px; font-weight: 900;
+    font-family: 'Tajawal', sans-serif;
+    color: var(--accent);
+  }
+  .report-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed;
+    top: 80px; left: 28px;
+    background: var(--card);
+    border: 1px solid var(--accent3);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--accent3);
+    transform: translateX(-200%);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .notification.show { transform: translateX(0); }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip {
+    position: absolute;
+    bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+    margin-bottom: 6px;
+  }
+  .tooltip-wrap:hover .tooltip { opacity: 1; }
+
+  /* MINI CHART */
+  .mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 50px; margin-top: 12px; }
+  .bar {
+    flex: 1;
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+    border-radius: 3px 3px 0 0;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .bar:hover { opacity: 1; }
+
+  /* IMAGE GALLERY */
+  .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .image-item {
+    aspect-ratio: 1;
+    background: var(--bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .image-item:hover { border-color: var(--accent); transform: scale(1.02); }
+  .image-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,212,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s;
+    font-size: 13px; color: var(--accent);
+  }
+  .image-item:hover .image-overlay { opacity: 1; }
+
+  /* LOADER */
+  .loader {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .schedule-grid { grid-template-columns: repeat(3, 1fr); }
+    .report-grid { grid-template-columns: repeat(2, 1fr); }
+    .container { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <div>
+      <div class="logo-text">نظام <span>الأفلييت</span> الذكي</div>
+      <div style="font-size:11px;color:var(--muted)">مدعوم بـ Claude AI</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="status-bar">
+      <div class="pulse"></div>
+      يعمل 24/7
+    </div>
+    <div style="font-size:12px;color:var(--muted)" id="clock"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="grid-4">
+    <div class="card stat-card">
+      <span class="stat-icon">💰</span>
+      <div class="stat-value" id="earnings">$0.00</div>
+      <div class="stat-label">أرباح هذا الشهر</div>
+      <div class="stat-change">▲ جاري التحديث...</div>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-icon">🔗</span>
+      <div class="stat-value" id="clicks">0</div>
+      <div class="stat-label">نقرات على الروابط</div>
+      <div class="stat-change">▲ آخر 7 أيام</div>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-icon">📝</span>
+      <div class="stat-value" id="posts">0</div>
+      <div class="stat-label">منشورات نُشرت</div>
+      <div class="stat-change">هذا الأسبوع</div>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-icon">👥</span>
+      <div class="stat-value" id="followers">0</div>
+      <div class="stat-label">متابع جديد</div>
+      <div class="stat-change">▲ هذا الشهر</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('generator')">✍️ توليد المحتوى</button>
+    <button class="tab" onclick="switchTab('schedule')">📅 الجدولة</button>
+    <button class="tab" onclick="switchTab('images')">🖼️ الصور</button>
+    <button class="tab" onclick="switchTab('analytics')">📊 التحليلات</button>
+    <button class="tab" onclick="switchTab('report')">📋 التقرير الأسبوعي</button>
+  </div>
+
+  <!-- TAB: GENERATOR -->
+  <div id="tab-generator" class="tab-content active">
+    <div class="grid-3">
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>إعدادات المحتوى</div>
+
+        <div class="generator-area">
+          <div class="input-group">
+            <label>المنصة</label>
+            <div class="platform-btns">
+              <button class="platform-btn active" onclick="setPlatform(this,'telegram')">📱 تيليغرام</button>
+              <button class="platform-btn" onclick="setPlatform(this,'pinterest')">📌 بينترست</button>
+              <button class="platform-btn" onclick="setPlatform(this,'both')">🌐 كلاهما</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>المنتج أو الموضوع</label>
+            <input type="text" id="productInput" placeholder="مثال: سماعات لاسلكية، كريم للبشرة..." />
+          </div>
+
+          <div class="input-group">
+            <label>نوع المنشور</label>
+            <select id="postType">
+              <option value="tip">💡 نصيحة مفيدة</option>
+              <option value="problem">🔧 مشكلة وحل</option>
+              <option value="review">⭐ مراجعة المنتج</option>
+              <option value="compare">⚖️ مقارنة</option>
+              <option value="creative">🎨 استخدام إبداعي</option>
+              <option value="question">❓ سؤال تفاعلي</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label>رابط الأفلييت (اختياري)</label>
+            <input type="text" id="affiliateLink" placeholder="https://amzn.to/..." />
+          </div>
+
+          <button class="btn btn-primary" onclick="generateContent()" id="generateBtn">
+            ✨ ولّد المحتوى الآن
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>المحتوى المُولَّد</div>
+
+        <div class="output-box" id="outputBox">
+          <span style="color:var(--muted)">اضغط "ولّد المحتوى" لإنشاء منشور احترافي جاهز للنشر...</span>
+        </div>
+
+        <div class="output-actions" id="outputActions" style="display:none">
+          <button class="btn btn-secondary" onclick="copyContent()">📋 نسخ</button>
+          <button class="btn btn-secondary" onclick="generateContent()">🔄 إعادة توليد</button>
+          <button class="btn btn-success" onclick="schedulePost()">📅 جدولة النشر</button>
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="section-title" style="font-size:13px"><div class="dot"></div>وصف الصورة المقترحة</div>
+          <div id="imageDesc" style="background:var(--bg);border-radius:10px;padding:14px;font-size:13px;color:var(--muted);min-height:60px">
+            سيظهر هنا وصف الصورة المناسبة للمنشور...
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn btn-secondary" style="flex:1;font-size:12px" onclick="openCanva()">🎨 فتح Canva</button>
+            <button class="btn btn-secondary" style="flex:1;font-size:12px" onclick="searchImages()">🔍 بحث عن صور</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SCHEDULE -->
+  <div id="tab-schedule" class="tab-content">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div class="section-title" style="margin:0"><div class="dot"></div>الجدول الأسبوعي</div>
+        <button class="btn btn-success" onclick="autoFillSchedule()">⚡ ملء تلقائي بالذكاء الاصطناعي</button>
+      </div>
+      <div class="schedule-grid" id="scheduleGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: IMAGES -->
+  <div id="tab-images" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>البحث عن صور مجانية</div>
+        <div class="input-group">
+          <input type="text" id="imageSearch" placeholder="ابحث عن صورة... مثال: headphones, skincare" />
+        </div>
+        <button class="btn btn-primary" onclick="fetchImages()" style="margin-bottom:16px">🔍 بحث</button>
+        <div class="image-grid" id="imageGrid">
+          <div class="image-item">📷<div class="image-overlay">اختيار</div></div>
+          <div class="image-item">🖼️<div class="image-overlay">اختيار</div></div>
+          <div class="image-item">📸<div class="image-overlay">اختيار</div></div>
+          <div class="image-item">🌅<div class="image-overlay">اختيار</div></div>
+          <div class="image-item">🎨<div class="image-overlay">اختيار</div></div>
+          <div class="image-item">✨<div class="image-overlay">اختيار</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>أدوات التصميم</div>
+        <div style="display:grid;gap:10px">
+          <a href="https://www.canva.com/create/social-media/" target="_blank" style="text-decoration:none">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s" onmouseover="this.style.borderColor='#00C4CC'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="font-size:28px">🎨</div>
+              <div>
+                <div style="font-weight:700;margin-bottom:2px">Canva</div>
+                <div style="font-size:12px;color:var(--muted)">قوالب جاهزة لسوشيال ميديا</div>
+              </div>
+              <div style="margin-right:auto;color:var(--accent);font-size:12px">فتح ←</div>
+            </div>
+          </a>
+          <a href="https://www.pexels.com/ar-sa/" target="_blank" style="text-decoration:none">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s" onmouseover="this.style.borderColor='#05A081'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="font-size:28px">📷</div>
+              <div>
+                <div style="font-weight:700;margin-bottom:2px">Pexels</div>
+                <div style="font-size:12px;color:var(--muted)">صور مجانية عالية الجودة</div>
+              </div>
+              <div style="margin-right:auto;color:var(--accent);font-size:12px">فتح ←</div>
+            </div>
+          </a>
+          <a href="https://unsplash.com/" target="_blank" style="text-decoration:none">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="font-size:28px">🌄</div>
+              <div>
+                <div style="font-weight:700;margin-bottom:2px">Unsplash</div>
+                <div style="font-size:12px;color:var(--muted)">أفضل صور للتسويق</div>
+              </div>
+              <div style="margin-right:auto;color:var(--accent);font-size:12px">فتح ←</div>
+            </div>
+          </a>
+          <a href="https://www.adobe.com/products/firefly.html" target="_blank" style="text-decoration:none">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s" onmouseover="this.style.borderColor='#FF6B6B'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="font-size:28px">🔥</div>
+              <div>
+                <div style="font-weight:700;margin-bottom:2px">Adobe Firefly</div>
+                <div style="font-size:12px;color:var(--muted)">توليد صور بالذكاء الاصطناعي</div>
+              </div>
+              <div style="margin-right:auto;color:var(--accent);font-size:12px">فتح ←</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ANALYTICS -->
+  <div id="tab-analytics" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>أداء المنشورات</div>
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>المنشور</th>
+              <th>المنصة</th>
+              <th>النقرات</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="analyticsTable">
+            <tr>
+              <td colspan="4" style="text-align:center;color:var(--muted);padding:30px">
+                ابدأ بنشر محتوى لرؤية التحليلات
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="dot"></div>نشاط الأسبوع</div>
+        <div class="mini-chart" id="miniChart">
+          <div class="bar" style="height:30%"></div>
+          <div class="bar" style="height:50%"></div>
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:90%"></div>
+          <div class="bar" style="height:65%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted)">
+          <span>السبت</span><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span>
+        </div>
+
+        <div style="margin-top:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+            <span>تيليغرام</span><span style="color:var(--accent)">60%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:12px;margin-bottom:6px;font-size:13px">
+            <span>بينترست</span><span style="color:var(--accent2)">40%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:40%;background:linear-gradient(90deg,#E60023,#ff6b6b)"></div></div>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="section-title" style="font-size:13px"><div class="dot"></div>روابط الأفلييت</div>
+          <a href="https://bitly.com" target="_blank" class="btn btn-secondary" style="width:100%;justify-content:center;text-decoration:none;display:flex;margin-bottom:8px">
+            🔗 فتح Bitly لتتبع الروابط
+          </a>
+          <a href="https://affiliate-program.amazon.com" target="_blank" class="btn btn-secondary" style="width:100%;justify-content:center;text-decoration:none;display:flex">
+            📦 Amazon Associates
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: REPORT -->
+  <div id="tab-report" class="tab-content">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div class="section-title" style="margin:0"><div class="dot"></div>التقرير الأسبوعي التلقائي</div>
+        <button class="btn btn-primary" style="width:auto" onclick="generateReport()">📊 توليد التقرير</button>
+      </div>
+
+      <div class="report-grid" style="margin-bottom:20px">
+        <div class="report-item">
+          <div class="report-num" id="rPosts">0</div>
+          <div class="report-label">منشور نُشر</div>
+        </div>
+        <div class="report-item">
+          <div class="report-num" id="rClicks">0</div>
+          <div class="report-label">نقرة</div>
+        </div>
+        <div class="report-item">
+          <div class="report-num" id="rEarnings">$0</div>
+          <div class="report-label">أرباح</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg);border-radius:12px;padding:20px" id="reportText">
+        <p style="color:var(--muted);text-align:center">اضغط "توليد التقرير" للحصول على تحليل كامل وخطة الأسبوع القادم</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification">
+  <span id="notifText">✅ تم النسخ!</span>
+</div>
+
+<script>
+// ============================
+// CONFIG
+// ============================
+const CLAUDE_API = "https://api.anthropic.com/v1/messages";
+
+// State
+let state = {
+  platform: 'telegram',
+  generatedContent: '',
+  generatedImageDesc: '',
+  posts: [],
+  stats: { earnings: 0, clicks: 0, posts: 0, followers: 0 }
+};
+
+// ============================
+// CLOCK
+// ============================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================
+// TABS
+// ============================
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'schedule') buildSchedule();
+}
+
+// ============================
+// PLATFORM
+// ============================
+function setPlatform(btn, platform) {
+  document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.platform = platform;
+}
+
+// ============================
+// GENERATE CONTENT
+// ============================
+async function generateContent() {
+  const product = document.getElementById('productInput').value.trim();
+  const postType = document.getElementById('postType').value;
+  const affiliateLink = document.getElementById('affiliateLink').value.trim();
+
+  if (!product) {
+    showNotification('⚠️ أدخل اسم المنتج أولاً', '#f59e0b');
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<span class="loader"></span> جاري التوليد...';
+  btn.disabled = true;
+
+  const outputBox = document.getElementById('outputBox');
+  outputBox.classList.add('loading');
+  outputBox.textContent = 'جاري توليد محتوى احترافي...';
+  document.getElementById('outputActions').style.display = 'none';
+
+  const typeNames = {
+    tip: 'نصيحة مفيدة',
+    problem: 'مشكلة وحل',
+    review: 'مراجعة المنتج',
+    compare: 'مقارنة',
+    creative: 'استخدام إبداعي',
+    question: 'سؤال تفاعلي'
+  };
+
+  const platformName = state.platform === 'telegram' ? 'تيليغرام' :
+                       state.platform === 'pinterest' ? 'بينترست' : 'تيليغرام وبينترست';
+
+  const prompt = `أنت خبير تسويق رقمي عربي متخصص في الأفلييت ماركتنج.
+
+اكتب منشور تسويقي احترافي باللغة العربية للمنتج: "${product}"
+نوع المنشور: ${typeNames[postType]}
+المنصة: ${platformName}
+${affiliateLink ? `رابط الأفلييت: ${affiliateLink}` : 'بدون رابط (سيُضاف لاحقاً)'}
+
+متطلبات المنشور:
+- أسلوب ودي وطبيعي (ليس إعلانياً صريحاً)
+- بين 100-150 كلمة
+- يحتوي على إيموجي مناسبة
+- ينتهي بسؤال مفتوح أو دعوة للتفاعل
+- إذا كان لبينترست: أضف 5 هاشتاقات إنجليزية مناسبة في النهاية
+
+بعد المنشور، أضف سطراً فارغاً ثم اكتب:
+🖼️ وصف الصورة المقترحة: [وصف قصير بالإنجليزية لصورة مناسبة للبحث عنها في Pexels]
+
+لا تضف أي شرح أو مقدمة، فقط المنشور مباشرة.`;
+
+  try {
+    const response = await fetch(CLAUDE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(c => c.text || '').join('') || '';
+
+    // Split content and image description
+    const parts = text.split('🖼️ وصف الصورة المقترحة:');
+    const mainContent = parts[0].trim();
+    const imageDesc = parts[1]?.trim() || 'product photography, white background, professional';
+
+    state.generatedContent = mainContent;
+    state.generatedImageDesc = imageDesc;
+
+    outputBox.classList.remove('loading');
+    outputBox.textContent = mainContent;
+    document.getElementById('imageDesc').textContent = imageDesc;
+    document.getElementById('outputActions').style.display = 'flex';
+
+    showNotification('✅ تم توليد المحتوى بنجاح!');
+
+  } catch (err) {
+    outputBox.classList.remove('loading');
+    outputBox.innerHTML = `<span style="color:var(--danger)">❌ خطأ في الاتصال بالذكاء الاصطناعي. تأكد من اتصالك بالإنترنت وحاول مجدداً.</span>`;
+  }
+
+  btn.innerHTML = '✨ ولّد المحتوى الآن';
+  btn.disabled = false;
+}
+
+// ============================
+// COPY
+// ============================
+function copyContent() {
+  if (state.generatedContent) {
+    navigator.clipboard.writeText(state.generatedContent).then(() => {
+      showNotification('📋 تم نسخ المحتوى!');
+    });
+  }
+}
+
+// ============================
+// SCHEDULE POST
+// ============================
+function schedulePost() {
+  if (!state.generatedContent) return;
+
+  const post = {
+    content: state.generatedContent.substring(0, 50) + '...',
+    platform: state.platform,
+    day: Math.floor(Math.random() * 7),
+    time: ['9:00', '12:00', '15:00', '18:00', '21:00'][Math.floor(Math.random() * 5)],
+    published: false
+  };
+
+  state.posts.push(post);
+  state.stats.posts++;
+  document.getElementById('posts').textContent = state.stats.posts;
+
+  showNotification('📅 تمت الجدولة بنجاح!');
+  buildSchedule();
+}
+
+// ============================
+// SCHEDULE GRID
+// ============================
+function buildSchedule() {
+  const days = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const grid = document.getElementById('scheduleGrid');
+  if (!grid) return;
+
+  grid.innerHTML = days.map((day, i) => {
+    const dayPosts = state.posts.filter(p => p.day === i);
+    const postsHTML = dayPosts.map(p => `
+      <div class="post-item ${p.platform} ${p.published ? 'published' : ''}">
+        <div class="post-time">${p.time}</div>
+        <span class="post-platform ${p.platform}">${p.platform === 'telegram' ? '📱' : '📌'}</span>
+        <div style="margin-top:4px;color:var(--text)">${p.content}</div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="day-col">
+        <div class="day-header">${day}</div>
+        ${postsHTML || '<div style="font-size:11px;color:var(--muted);text-align:center;padding:10px">لا يوجد</div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================
+// AUTO FILL SCHEDULE
+// ============================
+async function autoFillSchedule() {
+  const product = document.getElementById('productInput').value.trim() || 'المنتجات العامة';
+  showNotification('⚡ جاري ملء الجدول تلقائياً...');
+
+  const types = ['tip','problem','review','compare','creative','question','tip'];
+  const platforms = ['telegram','pinterest','telegram','both','pinterest','telegram','pinterest'];
+  const times = ['9:00','12:00','15:00','18:00','21:00','10:00','20:00'];
+
+  for (let i = 0; i < 7; i++) {
+    state.posts.push({
+      content: `منشور ${['نصيحة','مشكلة وحل','مراجعة','مقارنة','إبداعي','تفاعلي','نصيحة'][i]} عن ${product}`,
+      platform: platforms[i],
+      day: i,
+      time: times[i],
+      published: i < 2
+    });
+  }
+
+  state.stats.posts = state.posts.length;
+  document.getElementById('posts').textContent = state.stats.posts;
+  buildSchedule();
+  showNotification('✅ تم ملء الجدول الأسبوعي كاملاً!');
+}
+
+// ============================
+// IMAGES
+// ============================
+function openCanva() {
+  const desc = state.generatedImageDesc || 'social media post';
+  window.open(`https://www.canva.com/search/templates?q=${encodeURIComponent(desc)}`, '_blank');
+}
+
+function searchImages() {
+  const desc = state.generatedImageDesc || 'product';
+  window.open(`https://www.pexels.com/search/${encodeURIComponent(desc)}/`, '_blank');
+}
+
+function fetchImages() {
+  const query = document.getElementById('imageSearch').value.trim() || 'product';
+  window.open(`https://www.pexels.com/search/${encodeURIComponent(query)}/`, '_blank');
+  showNotification('🔍 جاري البحث في Pexels...');
+}
+
+// ============================
+// GENERATE REPORT
+// ============================
+async function generateReport() {
+  const btn = event.target;
+  btn.innerHTML = '<span class="loader"></span> جاري التوليد...';
+  btn.disabled = true;
+
+  document.getElementById('rPosts').textContent = state.stats.posts;
+  document.getElementById('rClicks').textContent = state.stats.clicks;
+  document.getElementById('rEarnings').textContent = '$' + state.stats.earnings;
+
+  const prompt = `أنت مستشار تسويق رقمي. اكتب تقرير أسبوعي موجز باللغة العربية لمشروع أفلييت ماركتنج:
+
+الإحصائيات:
+- منشورات نُشرت: ${state.stats.posts}
+- نقرات على الروابط: ${state.stats.clicks}
+- أرباح: $${state.stats.earnings}
+- متابعون جدد: ${state.stats.followers}
+
+التقرير يجب أن يحتوي على:
+1. تقييم الأداء (جملتان)
+2. أهم 3 ملاحظات
+3. خطة الأسبوع القادم (3 خطوات عملية)
+4. نصيحة ذهبية واحدة
+
+اجعله موجزاً وعملياً ومحفزاً.`;
+
+  try {
+    const response = await fetch(CLAUDE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(c => c.text || '').join('') || '';
+    document.getElementById('reportText').innerHTML =
+      `<div style="line-height:2;font-size:14px;white-space:pre-wrap">${text}</div>`;
+    showNotification('📊 تم توليد التقرير!');
+
+  } catch (err) {
+    document.getElementById('reportText').innerHTML =
+      '<span style="color:var(--danger)">❌ خطأ في التوليد</span>';
+  }
+
+  btn.innerHTML = '📊 توليد التقرير';
+  btn.disabled = false;
+}
+
+// ============================
+// NOTIFICATION
+// ============================
+function showNotification(msg, color = 'var(--accent3)') {
+  const n = document.getElementById('notification');
+  const t = document.getElementById('notifText');
+  n.style.borderColor = color;
+  n.style.color = color;
+  t.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// ============================
+// INIT
+// ============================
+buildSchedule();
+</script>
+</body>
+</html>
